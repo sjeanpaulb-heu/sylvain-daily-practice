@@ -111,8 +111,14 @@ ul.cl{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 footer{border-top:2px solid var(--ink);padding:14px 0 28px;font-size:.85rem;color:var(--muted)}
 @media (max-width:480px){body{font-size:16px}.stats{grid-template-columns:1fr}.plist li{grid-template-columns:1fr}.board li{grid-template-columns:auto minmax(0,1fr)}.board li .btn{grid-column:1 / -1}}
 @media print{body{background:#fff;color:#000;font-size:11pt}nav,.tools,.say,.btn,.rate,.skip,.noprint,.seg{display:none!important}.card,.act,.why,.fin,.q{border:1px solid #777;break-inside:avoid}.frt[hidden]{display:block!important}a{color:#000}}
+.blocks,.use{margin:.4em 0 0;font-size:.9rem;line-height:1.5}
+.blocks a{color:inherit}
+.blocks a.on{font-weight:700;text-decoration:none}
 </style>
-<style>.provider-case{color:#152740;background:#edf5fa;border:1px solid #a6c2d5;border-radius:10px;padding:14px;margin:12px 0 18px}.provider-case p{margin:.5rem 0}.provider-case summary{cursor:pointer;font-weight:700}.provider-case details{margin-top:.65rem}.provider-case .row{flex-wrap:wrap}</style>
+<style>.provider-case{color:#152740;background:#edf5fa;border:1px solid #a6c2d5;border-radius:10px;padding:14px;margin:12px 0 18px}.provider-case p{margin:.5rem 0}.provider-case summary{cursor:pointer;font-weight:700}.provider-case details{margin-top:.65rem}.provider-case .row{flex-wrap:wrap}.blocks,.use{margin:.4em 0 0;font-size:.9rem;line-height:1.5}
+.blocks a{color:inherit}
+.blocks a.on{font-weight:700;text-decoration:none}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -391,7 +397,7 @@ function recHtml(key){const r=DATA.recordings[key];let h='<div class="rec"><div 
 if(r.mp3&&r.mp3.length)h+=r.mp3.map(m=>'<p class="small">'+esc(m.label)+'</p><audio controls preload="none" src="'+esc(m.url)+'"></audio>').join('');
 return h+'</div>';}
 function rateRow(n,st){const v=st.rate[n]||'';return '<div class="rate" role="group" aria-label="Rate activity '+n+'"><span>This activity was:</span><span class="seg">'+['easy','right','hard'].map(x=>'<button type="button" data-act="rate" data-n="'+n+'" data-v="'+x+'" aria-pressed="'+(v===x)+'">'+x.charAt(0).toUpperCase()+x.slice(1)+'</button>').join('')+'</span></div>';}
-function sec(n,ins,frk,body,st,noSay){return '<section class="act" aria-labelledby="h'+n+'"><div class="acth"><span class="num" aria-hidden="true">'+n+'</span><h3 id="h'+n+'">Section '+n+' · '+esc(DATA.titles[n-1])+'</h3><span class="min">'+DATA.minutes[n-1]+' min</span></div><p class="ins">'+esc(ins)+' '+(noSay?'':sayBtn(ins))+'</p>'+fr(frk)+body+rateRow(n,st)+'</section>';}
+function sec(n,ins,frk,body,st,noSay){return '<section class="act" aria-labelledby="h'+n+'"><div class="acth"><span class="num" aria-hidden="true">'+n+'</span><h3 id="h'+n+'">Section '+n+' · '+esc(DATA.titles[n-1])+'</h3><span class="min">'+DATA.minutes[n-1]+' min</span></div><p class="blocks"><strong>Blocks on this page:</strong> '+DATA.titles.map((t,k)=>'<a href="#h'+(k+1)+'"'+(k+1===n?' class="on" aria-current="step"':'')+'>'+(k+1)+' '+esc(t)+'</a>').join('<span aria-hidden="true"> · </span>')+'</p><p class="use"><strong>What to do, and with what:</strong> '+esc(DATA.titles[n-1])+'. '+esc(ins)+' Say the sentence aloud before you answer.</p><p class="ins">'+esc(ins)+' '+(noSay?'':sayBtn(ins))+'</p>'+fr(frk)+body+rateRow(n,st)+'</section>';}
 const checkBtn=g=>'<div class="row"><button type="button" class="btn" data-act="check" data-g="'+g+'">Check</button><span class="sc" id="sc-'+g+'" aria-live="polite"></span></div>';
 function utilRow(){return '<div class="row noprint"><button type="button" class="btn pri" data-act="mail">Copy my answers and open an email to Stephen</button><button type="button" class="btn" data-act="dl">Download all my progress (.txt)</button><button type="button" class="btn" data-act="print">Print / PDF</button></div><p class="small">Stephen\'s email: <a id="maillink" href="mailto:'+DATA.student.email+'">'+DATA.student.email+'</a>. Nothing is sent automatically. Your answers stay on this device, in this browser.</p><p class="small" id="utilmsg" aria-live="polite"></p><div id="out" hidden><label for="outtxt">Your text. You can copy it and paste it in an email.</label><textarea id="outtxt" readonly rows="8"></textarea><div class="row"><button type="button" class="btn" data-act="copyout">Copy this text</button></div></div>'+fr(DATA.fr.fin);}
 
