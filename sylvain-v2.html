@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>Sylvain Daily Practice</title>
+<style>
+/* Layout idea: one reading column, a status board for the 12 days, seven numbered activity cards per day. */
+:root{--bg:#F2F5F7;--surface:#FFFFFF;--ink:#10242E;--muted:#4A5F6C;--line:#C3D0D8;--accent:#0B5C7A;--accent-ink:#FFFFFF;--soft:#E2EDF2;--ok:#16693A;--warn:#8A5200;--bad:#B3261E;--human:#3B2F7A;--display:"Avenir Next","Segoe UI Semibold","Helvetica Neue",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D181E;--surface:#15252D;--ink:#E7EFF3;--muted:#A6B9C4;--line:#30464F;--accent:#74C8E3;--accent-ink:#06222C;--soft:#1C333D;--ok:#63D391;--warn:#F2B863;--bad:#FF9A91;--human:#BDB3F7;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0D181E;--surface:#15252D;--ink:#E7EFF3;--muted:#A6B9C4;--line:#30464F;--accent:#74C8E3;--accent-ink:#06222C;--soft:#1C333D;--ok:#63D391;--warn:#F2B863;--bad:#FF9A91;--human:#BDB3F7;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:var(--accent-ink);padding:8px 12px;z-index:5}
+.skip:focus{left:8px;top:8px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:1.7rem}
+h2{font-size:1.45rem}
+h3{font-size:1.05rem}
+p{margin:0}
+a{color:var(--accent)}
+.top{padding:22px 0 14px;border-bottom:2px solid var(--ink)}
+.brand{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.goal{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.goal h2{font-size:1rem}
+.facts{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.facts li{font-family:var(--mono);font-size:.78rem;background:var(--soft);border-radius:4px;padding:3px 8px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 0;font-size:.9rem}
+.tools .lab{color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--surface);color:var(--ink);font:inherit;padding:6px 12px;cursor:pointer;min-height:36px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.legend{font-size:.85rem;color:var(--muted);flex-basis:100%}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 14px}
+nav button{font:inherit;font-size:.92rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 12px;border-radius:6px;cursor:pointer;min-height:40px}
+nav button[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+main{display:flex;flex-direction:column;gap:16px;padding-bottom:32px}
+main:focus{outline:none}
+.eyebrow{font-family:var(--mono);font-size:.8rem;color:var(--muted);letter-spacing:.03em}
+.dayh{display:flex;flex-direction:column;gap:8px}
+.tag{display:inline-block;font-family:var(--mono);font-size:.76rem;border:1px solid var(--ink);border-radius:4px;padding:2px 8px}
+.card,.act,.why,.fin{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.why{border-left:6px solid var(--warn)}
+.flag{font-size:.92rem;border:1px dashed var(--warn);border-radius:6px;padding:8px 10px;color:var(--ink)}
+.acth{display:flex;align-items:center;gap:10px}
+.num{font-family:var(--mono);font-weight:700;background:var(--ink);color:var(--bg);border-radius:4px;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}
+.acth h3{flex:1}
+.min{font-family:var(--mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.ins{font-size:.98rem}
+.small{font-size:.86rem;color:var(--muted)}
+.btn{font:inherit;font-size:.95rem;border:1px solid var(--accent);background:var(--surface);color:var(--accent);padding:9px 14px;border-radius:6px;cursor:pointer;min-height:42px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.say{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer;min-height:30px;white-space:nowrap;vertical-align:middle}
+.syn{font-family:var(--mono);font-size:.68rem;border:1px dashed var(--muted);border-radius:3px;padding:0 4px;margin-left:4px;color:var(--muted)}
+.hum{font-family:var(--mono);font-size:.72rem;background:var(--human);color:var(--surface);border-radius:3px;padding:2px 7px;letter-spacing:.03em}
+.lvl{font-family:var(--mono);font-size:.76rem;border:1px solid var(--human);color:var(--human);border-radius:3px;padding:1px 6px}
+.rec{border:1px solid var(--human);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.rec .rt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+details.fr{font-size:.92rem;border-left:3px solid var(--line);padding-left:10px}
+details.fr summary,details.model summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:30px}
+details.fr p,details.model p{margin-top:6px}
+.phr,.lines,.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.phr li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}
+.phr .en{font-weight:600;flex:1 1 60%}
+.frt{flex-basis:100%;color:var(--muted);font-style:italic}
+.lines li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline}
+.ln{font-family:var(--mono);font-size:.78rem;color:var(--human);white-space:nowrap}
+.q{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.q legend,.q>label{font-weight:600;padding:0 4px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:6px 4px;border-radius:4px;cursor:pointer}
+.opt input{margin-top:5px;width:18px;height:18px;flex:none}
+input[type="text"],textarea,select{font:inherit;width:100%;padding:9px 10px;border:1px solid var(--muted);border-radius:6px;background:var(--surface);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.fb{font-size:.92rem;min-height:1.2em}
+.fb.ok{color:var(--ok);font-weight:600}
+.fb.no{color:var(--bad);font-weight:600}
+.sc{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+.plist li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:center}
+.plist .w{font-weight:600}
+.rate{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:10px;font-size:.9rem}
+.fin{border:2px solid var(--ink)}
+.hw{background:var(--soft);border-radius:6px;padding:8px 10px}
+.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.board li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.board .dn{font-family:var(--mono);font-weight:700}
+.board .bt{display:flex;flex-direction:column;gap:2px}
+.pill{font-family:var(--mono);font-size:.72rem;border-radius:999px;padding:2px 9px;border:1px solid var(--muted);color:var(--muted);white-space:nowrap}
+.pill.done{border-color:var(--ok);color:var(--ok)}
+.pill.now{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:var(--mono);font-size:1.6rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.85rem;color:var(--muted)}
+.mk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.mk li{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px}
+.dots{font-family:var(--mono);letter-spacing:.2em}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.rule{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+ul.cl{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+footer{border-top:2px solid var(--ink);padding:14px 0 28px;font-size:.85rem;color:var(--muted)}
+@media (max-width:480px){body{font-size:16px}.stats{grid-template-columns:1fr}.plist li{grid-template-columns:1fr}.board li{grid-template-columns:auto minmax(0,1fr)}.board li .btn{grid-column:1 / -1}}
+@media print{body{background:#fff;color:#000;font-size:11pt}nav,.tools,.say,.btn,.rate,.skip,.noprint,.seg{display:none!important}.card,.act,.why,.fin,.q{border:1px solid #777;break-inside:avoid}.frt[hidden]{display:block!important}a{color:#000}}
+.blocks,.use{margin:.4em 0 0;font-size:.9rem;line-height:1.5}
+.blocks a{color:inherit}
+.blocks a.on{font-weight:700;text-decoration:none}
+</style>
+<style>.provider-case{color:#152740;background:#edf5fa;border:1px solid #a6c2d5;border-radius:10px;padding:14px;margin:12px 0 18px}.provider-case p{margin:.5rem 0}.provider-case summary{cursor:pointer;font-weight:700}.provider-case details{margin-top:.65rem}.provider-case .row{flex-wrap:wrap}.blocks,.use{margin:.4em 0 0;font-size:.9rem;line-height:1.5}
+.blocks a{color:inherit}
+.blocks a.on{font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header class="top">
+<p class="brand">Fluency Blocks · daily practice · 20 minutes</p>
+<h1 id="pagetitle">Sylvain's daily practice</h1>
+<div id="goal"></div>
+</header>
+<div class="tools" id="tools"></div>
+<nav id="nav" aria-label="Sections of the page"></nav>
+<main id="main" tabindex="-1"><noscript><p>This page needs JavaScript. Please open it in Chrome, Edge or Safari.</p></noscript></main>
+<footer id="foot"></footer>
+</div>
+<script>
+/* =====================================================================
+   DATA BLOCK. STEPHEN EDITS HERE. Everything Sylvain reads is in DATA.
+   - New day: copy one object in "days", change the text, keep the same keys.
+   - Multiple choice: the FIRST option is always the correct one. The page shuffles.
+   - Typed gap in "mist": give a string in place of the list of options.
+   - Mistake keys: to, had, main, mand (see "mistakes").
+   - New recording: add it to "recordings" with its real URL. Never a guessed URL.
+   - Each update: add one entry at the top of version.changes.
+   ===================================================================== */
+const DATA={
+student:{name:"Sylvain",key:"fb-syl-daily-v2",email:"stephen.b.lecercledeslangues@gmail.com",teacher:"Stephen J. Blackman"},
+version:{n:"2.1",date:"20 Dec 2026",
+changes:[
+{d:"20 Dec 2026",t:["Added optional provider-call listening and read-back cases to Days 7 to 12. Hear the same short lines at normal or slow speed, then check the transcript. Existing practice and progress are unchanged."]},
+{d:"4 Dec 2026",t:["Version 2 of the cahier: first daily practice page, 12 days of about 20 minutes.","Built from the profile of 4 Dec 2026 and the cahier Migration Monday (26 Nov and 1 Dec).","7 British Council LearnEnglish recordings added (5 at A2, 2 at B1). Real voices, opened in a new tab.","Mistake drills on: for + verb → to + verb, we've had meetings, main reason, mandatory.","Goal corrected by Stephen: incident calls to foreign providers and video meetings with US, Danish and Spanish partners."]},
+{d:"1 Dec 2026",t:["Cahier, session 2: passive voice and your e-learning exercises (version 1)."]},
+{d:"26 Nov 2026",t:["Cahier, session 1: Migration Monday role play. Listening assessed A2+ (version 1)."]}
+],
+todo:["Direct MP3 links for the four -ed recordings of the cahier (Day 4). For now the page opens the cahier.","Slow human recordings of the incident-call phrases. None exist yet. The only slow human audio is the -ed set in the cahier.","The exact wrong forms said in class for we've had meetings, main reason and mandatory. The profile gives the correct forms only."]},
+profile:{level:"A2 · listening A2+ (assessed 26 Nov)",
+goal:"Report incidents by phone to foreign providers, and speak in video meetings with US, Danish and Spanish partners, with less stress.",
+goalFr:"Votre objectif : signaler des incidents par téléphone à des prestataires étrangers et parler en visioconférence avec des partenaires américains, danois et espagnols, avec moins de stress.",
+facts:["Work: data-flow monitoring","Priority 1: pronunciation","Priority 2: passive voice","Priority 3: B1 listening"]},
+minutes:[3,4,3,3,2,2,3],
+titles:["6 essential phrases","Listening","Echo and shadowing","Dictation","Word pairs","My mistakes","Speaking task"],
+ins:{
+phr:"Listen to each phrase. Say it aloud two times. Then say it without looking.",
+lis:"Open the recording in a new tab. Play all of it one time. Then answer the 3 questions.",
+lisB1:"This is a B1 recording. After the first listening, it is OK to open the transcript on that page.",
+sha:"Human voice only. Echo: play one line, pause, repeat it three times. Shadowing: play again and speak at the same time as the speaker.",
+dic:"Listen and write each sentence. Slow first, then normal. Then press Check.",
+dicFast:"Challenge today: start with the normal speed.",
+pai:"Choose the partner for each word. The sign = means same meaning. The sign → means same word family. Then press Check.",
+mis:"These are your mistakes from class. Choose or write the correct form. Then press Check."},
+fr:{
+phr:"Écoutez chaque phrase et répétez-la deux fois à voix haute. Puis dites-la sans regarder. Ouvrez le français seulement si besoin.",
+lis:"Ouvrez l'enregistrement dans un nouvel onglet. C'est une vraie voix humaine. Il n'y a pas de minutage : écoutez tout l'enregistrement une fois, puis répondez aux 3 questions. Les lignes se comptent dans la transcription de la page (1 ligne = 1 prise de parole).",
+sha:"Uniquement avec la vraie voix, jamais avec la voix de synthèse. Écho : écoutez une ligne, mettez sur pause, répétez trois fois. Shadowing : relancez et parlez en même temps que la personne.",
+dic:"Écoutez la voix de synthèse et écrivez la phrase. D'abord lentement, puis à vitesse normale. Puis cliquez sur Check.",
+pai:"Associez chaque mot à son partenaire. Le signe = veut dire même sens. Le signe → veut dire même famille de mots.",
+mis:"Ce sont vos erreurs notées en cours. Choisissez ou écrivez la bonne forme, puis cliquez sur Check.",
+spe:"Parlez à voix haute. Écrire est facultatif. Cochez l'auto-évaluation, puis ouvrez le modèle seulement à la fin.",
+rate:"Notez chaque activité : facile, juste bien ou difficile. La page utilise vos notes pour choisir le jour suivant.",
+fin:"À la fin, cliquez sur « Finish day ». Le bouton e-mail copie vos réponses et ouvre un e-mail pour Stephen. Rien n'est envoyé automatiquement. Vos réponses restent sur cet appareil."},
+adapt:{
+rule:["Repeat: if 3 or more activities are Hard, or you make 6 or more errors, you do the same day again.","Add a drill: each mistake you get wrong in My mistakes comes back as an extra drill on your next day.","Move up: in all other cases you go to the next day. With 5 or more Easy and 0 or 1 error, the next dictation starts at normal speed."],
+ruleFr:"Répéter : 3 activités « difficile » ou plus, ou 6 erreurs ou plus, et vous refaites le même jour. Exercice en plus : chaque erreur dans « My mistakes » revient le jour suivant. Avancer : sinon, vous passez au jour suivant. Avec 5 « facile » ou plus et 0 ou 1 erreur, la dictée suivante commence à vitesse normale.",
+notes:["An error is a wrong answer at your first Check in Listening, Dictation, Word pairs or My mistakes.","A mistake is fixed after 3 correct first answers in a row.","After Day 12 the page gives you again the day with the most errors, until Stephen adds new days."]},
+recordings:{
+lm:{title:"Leaving a message",level:"A2",src:"British Council LearnEnglish",url:"https://learnenglish.britishcouncil.org/free-resources/listening/a2/leaving-message",unit:"1 line = 1 speaker turn, counted from the top of the transcript on that page."},
+cm:{title:"Changing a meeting time",level:"A2",src:"British Council LearnEnglish",url:"https://learnenglish.britishcouncil.org/free-resources/listening/a2/changing-meeting-time",unit:"1 line = 1 speaker turn, counted from the top of the transcript on that page."},
+mb:{title:"A morning briefing",level:"A2",src:"British Council LearnEnglish",url:"https://learnenglish.britishcouncil.org/free-resources/listening/a2/morning-briefing",unit:"This is a talk. Parts are counted in paragraphs of the transcript on that page."},
+ff:{title:"Facts and figures",level:"A2",src:"British Council LearnEnglish",url:"https://learnenglish.britishcouncil.org/free-resources/listening/a2/facts-figures",unit:"This is a talk. Parts are counted in paragraphs of the transcript on that page."},
+ia:{title:"Instructions for an assignment",level:"A2",src:"British Council LearnEnglish",url:"https://learnenglish.britishcouncil.org/free-resources/listening/a2/instructions-assignment",unit:"This is a talk. Parts are counted in paragraphs of the transcript on that page."},
+pc:{title:"A phone call from a customer",level:"B1",src:"British Council LearnEnglish",url:"https://learnenglish.britishcouncil.org/free-resources/listening/b1/phone-call-customer",unit:"1 line = 1 speaker turn, counted from the top of the transcript on that page."},
+al:{title:"Arriving late to class",level:"B1",src:"British Council LearnEnglish",url:"https://learnenglish.britishcouncil.org/free-resources/listening/b1/arriving-late-class",unit:"1 line = 1 speaker turn, counted from the top of the transcript on that page."},
+ed:{title:"Warm-up pronunciation: -ed endings",level:"slow + normal",src:"Your cahier Migration Monday, recorded for the class of 26 Nov",url:"https://sylvain-migration-monday.netlify.app/",unit:"In the cahier: tab Thu 26 Nov, card Warm-up · pronunciation. Four recordings, each with a slow and a normal version.",
+mp3:[] /* Stephen: add {label:"installed, moved, informed (slow)",url:"..."} here when the MP3 links are ready. */}
+},
+mistakes:{
+to:{label:"for + verb → to + verb",fr:"Pour dire le but : to + verbe. Jamais « for + verbe ». Votre exemple noté en cours : for create → to create.",
+extra:[["I sent an email ___ the client.",["to inform","for inform","for to inform"]],["I opened the tool ___ the alerts.",["to check","for check","for to check"]],["Tom moved the alert first ___ us.",["to help","for help","for to help"]]]},
+had:{label:"we've had meetings",fr:"« We've had meetings » = nous avons eu des réunions. have + had (had = participe passé de have). Avec this week, this month, since Monday.",
+extra:[["This week ___ a meeting every day.",["we've had","we've have","we has had"]],["___ no meetings since Friday.",["We've had","We have have","We are had"]],["___ two meetings with the US partner this month.","We've had"]]},
+main:{label:"main reason",fr:"main reason = raison principale. En anglais, l'adjectif « main » se place avant le nom : the main reason, the main problem.",
+extra:[["The ___ for the late report is the column order.",["main reason","reason main","mainly reason"]],["What is the ___ for the incident?",["main reason","main of reason","reason main"]],["My ___ ___ for learning English is my work.","main reason"]]},
+mand:{label:"mandatory",fr:"mandatory = obligatoire. L'accent est sur MAN : MAN-da-to-ry. Après : to + verbe (It is mandatory to report…).",
+extra:[["It is ___ to write the handover note.",["mandatory","mandatery","mendatory"]],["A short update to Ines is ___.","mandatory"],["Is the email confirmation ___?",["mandatory","mandatary","mandate"]]]}
+},
+days:[
+{id:"d01",title:"Start the call",focus:"Incident call",
+why:"Your first goal is the phone call to a foreign provider. The stress is highest in the first ten seconds. So Day 1 gives you a fixed opening that you can say without thinking. The recording is A2 and calm, close to your listening level (A2+).",
+whyFr:"Votre premier objectif est l'appel à un prestataire étranger. Le stress est le plus fort dans les dix premières secondes. Aujourd'hui, vous apprenez une ouverture fixe. L'enregistrement est de niveau A2, calme.",
+phrases:[["Hello, this is Sylvain from the data-flow monitoring team.","Bonjour, ici Sylvain, de l'équipe de supervision des flux de données."],["I'm calling to report an incident.","J'appelle pour signaler un incident."],["Could I speak to the support team, please?","Pourrais-je parler à l'équipe support, s'il vous plaît ?"],["Could you take a message, please?","Pourriez-vous prendre un message, s'il vous plaît ?"],["I'm checking it now.","Je suis en train de vérifier."],["I'll keep you updated.","Je vous tiens au courant."]],
+listen:{rec:"lm",focus:"lines 1 to 5",fit:"A real phone call at work: the person is not there, so the caller leaves a message. It happens with providers too.",
+q:[["Where is Maria Fernandez?",["On her lunch break","In a meeting","On holiday"],"line 3"],["What does Peter ask Jane to do?",["To take a message","To send an email","To call a provider"],"line 4"],["What does Jane ask Peter for?",["His phone number","His address","His company name"],"line 5"]]},
+shadow:{rec:"lm",part:"lines 1 to 5",lines:[["Line 1","Jane","Hello, this is the sales department."],["Line 4","Peter","Could you take a message, please?"]]},
+dict:["I'm calling to report an incident.","The tool was installed on Saturday.","Could you take a message, please?"],
+pairs:[["an incident","a problem","="],["a provider","a supplier","="],["to report","a report","→"],["to check","to verify","="],["to call back","to phone again","="]],
+mist:[["to","I'm calling ___ an incident.",["to report","for report","for to report"]],["had","This week ___ two meetings with the provider.",["we've had","we've have","we has had"]],["main","The ___ is the new tool.",["main reason","reason main","mainly reason"]],["mand","The handover note is ___.",["mandatory","mandatery","mendatory"]]],
+speak:{task:"Start a call to a provider. Say 3 sentences aloud: who you are, why you call, what you need.",start:"Hello, this is … / I'm calling to … / Could I … ?",check:["I said my name and my team.","I said: I'm calling to report (to + verb).","I asked one polite question with Could."],model:"Hello, this is Sylvain from the data-flow monitoring team. I'm calling to report an incident. Could I speak to the support team, please?"},
+hw:"Section 1. Say the 6 phrases aloud two times. 2 minutes."},
+{id:"d02",title:"Numbers, spelling, read back",focus:"Incident call",
+why:"On a call with a Danish or Spanish provider, numbers and names are where mistakes happen. In this recording the phone number is wrong the first time, and the two people fix it. You learn to read back and to correct. That takes stress away.",
+whyFr:"Au téléphone avec un prestataire danois ou espagnol, les chiffres et les noms causent le plus d'erreurs. Dans l'enregistrement, le numéro est faux la première fois, puis les deux personnes le corrigent. Vous apprenez à relire et à corriger.",
+phrases:[["Could you give me your number, please?","Pourriez-vous me donner votre numéro, s'il vous plaît ?"],["Can I read that back to you?","Puis-je vous le relire ?"],["Sorry, no. It's double nine, not two nine.","Non, désolé. C'est neuf neuf, pas deux neuf."],["Could you spell that, please?","Pourriez-vous l'épeler, s'il vous plaît ?"],["Could you repeat that, please?","Pouvez-vous répéter, s'il vous plaît ?"],["Yes, that's it.","Oui, c'est ça."]],
+listen:{rec:"lm",focus:"lines 6 to 18",fit:"Same call as Day 1. Today you listen for the numbers and the spelling.",
+q:[["What is wrong when Jane repeats the number the first time?",["She says 2 where Peter said double","She forgets the zero","She writes the wrong name"],"lines 6 to 8"],["What is the call about?",["The PXO project","A late invoice","A meeting time"],"line 10"],["Why does Peter give his email address too?",["He may be in a meeting when Maria calls back","His phone is broken","Jane asks for it"],"line 12"]]},
+shadow:{rec:"lm",part:"lines 12 to 18",lines:[["Line 15","Jane","Can I read that back to you?"],["Line 18","Peter","Yes, that's it."]]},
+dict:["Can I read that back to you?","Could you confirm by email when it's done?","It'll be done in about forty minutes."],
+pairs:[["to repeat","to say again","="],["to confirm","a confirmation","→"],["to spell","spelling","→"],["correct","right","="],["a number","a figure","="]],
+mist:[["to","I need your number ___ you back.",["to call","for call","for to call"]],["had","___ three calls with Tom today.",["We've had","We've have","We are had"]],["main","What is the ___ for this call?",["main reason","most reason","reason main"]],["mand","It is ___ to report every important change.","mandatory"]],
+speak:{task:"Say your work phone number and your work email address aloud, slowly, as on a call. Then ask the provider to read them back.",start:"My number is … / My email is … / Could you read that back to me, please?",check:["I said the numbers one by one.","I spelled my name letter by letter.","I asked: Could you read that back to me?"],model:"My email is S, Y, L, V, A, I, N, at, the name of my company, dot com. Could you read that back to me, please?"},
+hw:"Section 7. Spell your work email aloud three times, slowly. 2 minutes."},
+{id:"d03",title:"Say what was done",focus:"Passive voice",
+why:"The passive voice is one of your two priorities. In an incident report you often do not say who did the action. You say the result: the tool was installed, the alerts were moved. Today is only was or were + participle, as in your cahier of 26 Nov.",
+whyFr:"La voix passive est une de vos deux priorités. Dans un rapport d'incident, on ne dit souvent pas qui a fait l'action : on dit le résultat. Aujourd'hui : seulement was ou were + participe passé, comme dans votre cahier du 26 novembre.",
+phrases:[["The tool was installed over the weekend.","L'outil a été installé ce week-end."],["The alerts were moved in two groups.","Les alertes ont été transférées en deux groupes."],["The report was sent at ten.","Le rapport a été envoyé à dix heures."],["The client was informed at nine thirty.","Le client a été informé à neuf heures trente."],["The problem was solved by the team.","Le problème a été résolu par l'équipe."],["When was the alert created?","Quand l'alerte a-t-elle été créée ?"]],
+listen:{rec:"ff",focus:"paragraphs 2 and 3",fit:"A short talk with two passives (was started, was finished) and many numbers. You need both in an incident report.",
+q:[["When was the project started again?",["In 1904","In 1881","In 1914"],"paragraph 3"],["When was the canal finished?",["In 1914","In 1904","In 2000"],"paragraph 3"],["How long is the canal?",["82 kilometres","15,000 kilometres","8 to 10 kilometres"],"paragraph 2"]]},
+shadow:{rec:"ff",part:"paragraph 3, sentence 2",lines:[["Paragraph 3","passive 1","… was started again in 1904 …"],["Paragraph 3","passive 2","… was finally finished in 1914."]]},
+dict:["The tool was installed on Saturday.","The alerts were moved in two groups.","The canal was finally finished in 1914."],
+pairs:[["to install","an installation","→"],["to move","to transfer","="],["to solve","to fix","="],["to inform","information","→"],["to create","a creation","→"]],
+mist:[["to","The alert was created ___ the Corvel report.",["to check","for check","for to check"]],["had","___ meetings about the migration since Monday.",["We've had","We've having","We has had"]],["main","The migration is the ___ for the missing alerts.",["main reason","reason main","main of reason"]],["mand","Is the handover note ___?",["mandatory","mandatary","mandatorily"]]],
+speak:{task:"Say 3 passive sentences about your own work day yesterday. Use was or were + participle.",start:"… was installed. / … were checked. / … was sent at …",check:["I used was or were three times.","I used a participle: installed, sent, checked.","I gave one time."],model:"The new tool was installed on Monday. The old alerts were moved. The report was sent at ten."},
+hw:"Section 7. Say three passive sentences about your work day. 2 minutes."},
+{id:"d04",title:"The -ed endings",focus:"Pronunciation",
+why:"Pronunciation is your first weak point. If -ed has an extra syllable, a provider on the phone may not understand fixed or moved. Today you use your own class recordings from 26 Nov. They are a real voice, slow and normal.",
+whyFr:"La prononciation est votre premier point faible. Avec une syllabe en trop dans « -ed », un prestataire peut ne pas comprendre fixed ou moved au téléphone. Aujourd'hui, vous utilisez vos enregistrements de cours du 26 novembre : une vraie voix, lente puis normale.",
+phrases:[["installed, moved, informed","Son /d/, pas de syllabe en plus : in-STALLD, MOOVD, in-FORMD."],["fixed, checked, stopped","Son /t/ : FIXT, CHECKT, STOPT."],["updated, created, tested","Son /ɪd/ après t ou d : up-DAY-tid, cree-AY-tid."],["The alerts have been moved.","Les alertes ont été transférées. « been » est court : « bin »."],["It has been fixed.","C'est réparé."],["The alert was created last week.","L'alerte a été créée la semaine dernière."]],
+listen:{rec:"ed",focus:"the four recordings, slow then normal",how:"Open your cahier in a new tab. Go to the tab Thu 26 Nov, card Warm-up · pronunciation. Play the four recordings: slow first, then normal. Then answer the 3 questions.",fit:"These are your own class recordings. They are the only slow human recordings you have today.",
+q:[["How many syllables are in moved?",["One","Two","Three"],"cahier: /d/, no extra syllable"],["The end of fixed sounds like…",["/t/","/d/","/ɪd/"],"cahier: FIXT"],["Which word has one more syllable with -ed?",["updated","stopped","informed"],"cahier: /ɪd/ after t or d"]]},
+shadow:{rec:"ed",part:"the four recordings",how:"Human voice only. Echo: play the slow version, then repeat three times. Shadowing: play the normal version and speak at the same time.",lines:[["Recording 1","/d/","installed, moved, informed"],["Recording 2","/t/","fixed, checked, stopped"],["Recording 3","/ɪd/","updated, created, tested"],["Recording 4","sentence","The alerts have been moved."]]},
+dict:["It has been fixed.","The alerts have been moved.","The tool was updated and tested."],
+pairs:[["to fix","to repair","="],["to update","an update","→"],["to test","a test","→"],["to inform","to tell","="],["to check","a check","→"]],
+mist:[["to","I stopped the old tool ___ the new one.",["to test","for test","for to test"]],["had","___ two meetings about this alert.",["We've had","We had have","We've has"]],["main","The ___ ___ is a change in the tool.","main reason"],["mand","Two minutes a day is not ___, but it helps.",["mandatory","mandatery","mandate"]]],
+speak:{task:"Read this handover note from your cahier aloud two times: slowly, then at normal speed. Handover, Monday 12:00. Lumen was installed on Saturday by Brightway. The Corvel Foods alert was moved at 9:20, and the report was sent at 10:50. Mrs Holt has been informed. Three small-client alerts haven't been moved yet.",start:"Read slowly first. Then read again at normal speed.",check:["installed, moved, informed: no extra syllable.","been was short, like bin.","I read the note two times."],model:"Handover, Monday 12:00. Lumen was installed on Saturday by Brightway. The Corvel Foods alert was moved at 9:20, and the report was sent at 10:50. Mrs Holt has been informed. Three small-client alerts haven't been moved yet."},
+hw:"Section 3. In your cahier, play the slow -ed recordings and repeat. 2 minutes."},
+{id:"d05",title:"Done, not done yet, will be done",focus:"Passive voice",
+why:"A good incident update has three parts: what was done, what hasn't been done yet, what will be done. This comes from the optional task in your cahier of 26 Nov. The briefing recording uses the future passive: It will be closed.",
+whyFr:"Un bon point d'avancement a trois parties : ce qui a été fait, ce qui n'est pas encore fait, ce qui sera fait. Cela vient de l'exercice facultatif de votre cahier du 26 novembre. L'enregistrement utilise le futur passif : It will be closed.",
+phrases:[["The customers have been informed.","Les clients ont été informés."],["The alerts haven't been moved yet.","Les alertes n'ont pas encore été transférées."],["The data is being migrated at the moment.","Les données sont en cours de migration."],["The report will be sent by eleven.","Le rapport sera envoyé avant onze heures."],["It will be done in about forty minutes.","Ce sera fait dans quarante minutes environ."],["We can do that as a temporary solution.","Nous pouvons faire cela comme solution temporaire."]],
+listen:{rec:"mb",focus:"paragraphs 1 and 2",fit:"A manager gives a short update to the team, with changes and dates. It is the same job as your update in a video meeting.",
+q:[["Who is leaving at the end of this week?",["The head of department","The canteen manager","The car park team"],"paragraph 1"],["When is the replacement starting?",["At the end of next month","At the end of this week","Next Monday"],"paragraph 1"],["What will happen to the staff car park next month?",["It will be closed","It will be sold","Nothing"],"paragraph 2"]]},
+shadow:{rec:"mb",part:"paragraph 2",lines:[["Paragraph 2","last sentence","It will be closed during that time."]]},
+dict:["It will be closed during that time.","The alerts haven't been moved yet.","The customers will be informed tomorrow."],
+pairs:[["to replace","a replacement","→"],["to improve","an improvement","→"],["to migrate","a migration","→"],["at the moment","now","="],["to solve","a solution","→"]],
+mist:[["to","Tom will call ___ the time.",["to confirm","for confirm","for to confirm"]],["had","___ meetings with the US partner every week this month.",["We've had","We've have","We are had"]],["main","The ___ ___ for the delay is the migration.","main reason"],["mand","It is ___ to inform the client.",["mandatory","mandatary","mandate"]]],
+speak:{task:"Ines asks: So, what did Tom say? Give a 3-sentence update: what was done, what hasn't been done, when it will be ready.",start:"The alerts were moved … / The Corvel alert hasn't been … / It will be …",check:["Sentence 1: was or were + participle.","Sentence 2: hasn't been … yet.","Sentence 3: will be + a time."],model:"The alerts were moved in two groups. The Corvel alert hasn't been moved yet, but Tom is doing it first. It will be ready at about 9:20."},
+hw:"Section 7. Give the 3-sentence update again, without reading. 2 minutes."},
+{id:"d06",title:"Rules and times in a briefing",focus:"Video meetings",
+why:"Mandatory is one of your recorded mistakes. And in meetings, partners give rules and times fast. Today you listen for times and rules in the second half of the briefing, and you say what is mandatory in your team.",
+whyFr:"« Mandatory » est une de vos erreurs notées en cours. En réunion, les partenaires donnent les règles et les heures vite. Aujourd'hui, vous écoutez les heures et les règles dans la deuxième moitié du briefing, et vous dites ce qui est obligatoire dans votre équipe.",
+phrases:[["It is mandatory to report every important change.","Il est obligatoire de signaler chaque changement important."],["You have to leave before six.","Vous devez partir avant six heures."],["The report must be sent by eleven at the latest.","Le rapport doit être envoyé à onze heures au plus tard."],["What's the priority?","Quelle est la priorité ?"],["Are there any questions?","Y a-t-il des questions ?"],["I'll keep this quick.","Je vais faire court."]],
+listen:{rec:"mb",focus:"paragraphs 3 and 4",fit:"Same briefing as Day 5. Today you catch the times and the rules.",
+q:[["You arrive at 9 a.m. Where do you park?",["In the church car park","On Brown Street","In the staff car park"],"paragraph 3"],["When do you have to leave the church car park?",["Before 6 p.m.","Before 8.30 a.m.","After 6 p.m."],"paragraph 3"],["How can you pay in the canteen now?",["With a smartphone or the company ID card","With cash only","With a cheque"],"paragraph 4"]]},
+shadow:{rec:"mb",part:"paragraph 3 (the end) and paragraph 5",lines:[["Paragraph 3","time rule","… you have to leave before 6 p.m."],["Paragraph 5","closing","Are there any questions?"]]},
+dict:["You have to leave before six.","The report must be sent by eleven at the latest.","It is mandatory to report every important change."],
+pairs:[["mandatory","required","="],["quick","short","="],["to pay","a payment","→"],["important","importance","→"],["a briefing","a short meeting","="]],
+mist:[["to","Ines called ___ the priority.",["to give","for give","for to give"]],["had","___ a lot of meetings about the new rules.",["We've had","We've have","We are have"]],["main","The ___ for this briefing is a change in the team.",["main reason","mainly reason","reason main"]],["mand","The handover note is ___.","mandatory"]],
+speak:{task:"Say 3 rules of your team at work, aloud.",start:"It is mandatory to … / We have to … / … must be sent by …",check:["I said mandatory with the stress on MAN.","After mandatory I used to + verb.","I gave one time or deadline."],model:"It is mandatory to report every important change. We have to write a handover note. The report must be sent by eleven at the latest."},
+hw:"Section 6. Say the four correct sentences aloud. 2 minutes."},
+{id:"d07",title:"Move a meeting",focus:"Video meetings",
+why:"You have video meetings with US, Danish and Spanish partners, and times change. We've had meetings is one of your recorded mistakes, so you say it many times today. The dialogue is A2: two colleagues, calm, polite.",
+whyFr:"Vous avez des visioconférences avec des partenaires américains, danois et espagnols, et les horaires changent. « We've had meetings » est une de vos erreurs notées : vous le dites souvent aujourd'hui. Le dialogue est de niveau A2 : deux collègues, calmes et polis.",
+phrases:[["Do you have a minute to talk about the meeting?","Avez-vous une minute pour parler de la réunion ?"],["Would it be possible to move it?","Serait-il possible de la déplacer ?"],["Could we make it nine o'clock?","Pourrions-nous dire neuf heures ?"],["What would suit you?","Qu'est-ce qui vous conviendrait ?"],["We've had two meetings this week.","Nous avons eu deux réunions cette semaine."],["The meeting has been moved to Thursday.","La réunion a été déplacée à jeudi."]],
+listen:{rec:"cm",focus:"lines 1 to 7",fit:"Two colleagues change a meeting time. You do this with your partners in three time zones.",
+q:[["What time was the meeting at first?",["11","9","1 p.m."],"line 2"],["What new time does Lucy ask for?",["9 o'clock","1 p.m.","12"],"line 5"],["Why does Lucy want a new time?",["She has another important meeting at 12","She is on holiday","Her report is not ready"],"line 5"]]},
+shadow:{rec:"cm",part:"lines 1 to 5",lines:[["Line 3","Lucy","Would it be possible to move it?"],["Line 5","Lucy","Could we make it 9 o'clock?"]]},
+dict:["Would it be possible to move it?","We've had two meetings this week.","The meeting has been moved to Thursday."],
+pairs:[["to postpone","to move to a later time","="],["to bring forward","to move to an earlier time","="],["a meeting","to meet","→"],["to suit","to be convenient","="],["to cancel","a cancellation","→"]],
+mist:[["to","I'm calling ___ the meeting.",["to move","for move","for to move"]],["had","___ ___ three meetings with the Danish partner this month.","We've had"],["main","The ___ is another meeting at twelve.",["main reason","reason main","mainly reason"]],["mand","Is this meeting ___ for all the team?",["mandatory","mandatery","mendatory"]]],
+speak:{task:"You have a video meeting with a partner on Tuesday at 11. Ask to move it. Say 3 sentences: ask, give the main reason, suggest a new time.",start:"Would it be possible to … ? / The main reason is … / Could we make it … ?",check:["I asked with Would it be possible or Could we.","I said: The main reason is …","I gave a clear new time."],model:"Would it be possible to move our meeting on Tuesday? The main reason is an incident call with a provider at eleven. Could we make it nine o'clock?"},
+hw:"Section 3. Shadow lines 1 to 5 one more time. 3 minutes."},
+{id:"d08",title:"Confirm after the meeting",focus:"Video meetings",
+why:"After a video meeting, stress goes down when everything is confirmed in writing. This part of the dialogue is about the agenda, the email to everyone and the updated invite. It links to a phrase from your cahier: Could you confirm by email when it's done?",
+whyFr:"Après une visioconférence, le stress baisse quand tout est confirmé par écrit. Cette partie du dialogue parle de l'ordre du jour, de l'e-mail à tous et de l'invitation mise à jour. Lien avec votre cahier : Could you confirm by email when it's done?",
+phrases:[["Did you get the agenda I sent out?","Avez-vous reçu l'ordre du jour que j'ai envoyé ?"],["I'll send an email to everyone to confirm the time.","J'enverrai un e-mail à tous pour confirmer l'heure."],["Could you confirm by email when it's done?","Pourriez-vous confirmer par e-mail quand ce sera fait ?"],["My report is ready.","Mon rapport est prêt."],["The invite has been updated.","L'invitation a été mise à jour."],["See you then.","À ce moment-là, donc."]],
+listen:{rec:"cm",focus:"lines 8 to 16",fit:"Same dialogue as Day 7. Today: who does what after the decision.",
+q:[["Who tells Sven about the new time in the end?",["Anna, in an email to everyone","Lucy, later today","Nobody"],"lines 11 and 12"],["Is Lucy's report ready?",["Yes","No","Not yet"],"line 9"],["What will Anna send?",["An email with an updated meeting invite","A new report","The agenda for next month"],"line 12"]]},
+shadow:{rec:"cm",part:"lines 8 to 12",lines:[["Line 8","Anna","Did you get the agenda I sent out?"],["Line 9","Lucy","My report is ready …"]]},
+dict:["Did you get the agenda I sent out?","The invite has been updated.","Could you confirm by email when it's done?"],
+pairs:[["an agenda","a plan for the meeting","="],["to prepare","a preparation","→"],["to present","a presentation","→"],["an invite","an invitation","="],["everyone","all the team","="]],
+mist:[["to","I'll send an email ___ the new time.",["to confirm","for confirm","for to confirm"]],["had","___ four video meetings with Spain this month.",["We've had","We had have","We've having"]],["main","The ___ ___ for the email is to confirm the time.","main reason"],["mand","A written confirmation is ___ after each incident call.",["mandatory","mendatory","mandatary"]]],
+speak:{task:"End a meeting in 3 sentences: what has been decided, who sends the email, when the next meeting is.",start:"The meeting has been … / I'll send … / See you …",check:["I used one passive: has been moved or has been decided.","I said who sends the email.","I gave a day and a time."],model:"The meeting has been moved to Thursday. I'll send an email to everyone to confirm the time. See you on Thursday at nine."},
+hw:"Section 4. Listen to the three dictation sentences again and say them. 2 minutes."},
+{id:"d09",title:"Deadlines and email addresses",focus:"Incident call",
+why:"Every incident has a deadline, and you often give or take an email address on the phone. In this recording the speaker repeats the date and spells a name. It is A2, but fast in places: good training on the way to B1 listening.",
+whyFr:"Chaque incident a une échéance, et on donne souvent une adresse e-mail au téléphone. Dans cet enregistrement, la personne répète la date et épelle un nom. C'est du A2, mais rapide par moments : un bon entraînement vers l'écoute B1.",
+phrases:[["The deadline is eleven at the latest.","L'échéance est onze heures au plus tard."],["We need it by eleven. Can it be done before ten?","Nous en avons besoin pour onze heures. Est-ce possible avant dix heures ?"],["If it's late, please call me.","Si c'est en retard, appelez-moi, s'il vous plaît."],["I'll reply to say I've got it.","Je répondrai pour dire que je l'ai bien reçu."],["Please email me again to make sure.","Renvoyez-moi un e-mail pour être sûr, s'il vous plaît."],["That's the eighteenth, not the nineteenth.","C'est le dix-huit, pas le dix-neuf."]],
+listen:{rec:"ia",focus:"paragraphs 2 and 3",fit:"A teacher gives a deadline and an email address. Change essay to report and it is your morning with a provider.",
+q:[["What is the deadline?",["October the 18th","October the 19th","October the 28th"],"paragraph 2"],["What happens if the essay is late?",["The teacher won't mark it","The teacher gives two more days","Nothing"],"paragraph 2"],["The teacher doesn't reply within a day. What do you do?",["Email again","Wait a week","Phone the office"],"paragraph 3"]]},
+shadow:{rec:"ia",part:"paragraph 2, sentences 1 to 3",lines:[["Paragraph 2","the date","The deadline for this essay is October the 18th."]]},
+dict:["We need it by eleven.","I'll reply to say I've got it.","The eighteenth, not the nineteenth."],
+pairs:[["a deadline","a time limit","="],["to reply","to answer","="],["on time","not late","="],["to make sure","to check","="],["to fail","a failure","→"]],
+mist:[["to","Email me again ___ sure.",["to make","for make","for to make"]],["had","___ meetings about this deadline since Monday.",["We've had","We've have","We has had"]],["main","The deadline is the ___ for my call.",["main reason","reason main","most main reason"]],["mand","The deadline is ___: eleven at the latest.","mandatory"]],
+speak:{task:"Leave a voicemail for a provider. Say 4 sentences: who you are, the problem, the deadline, your request.",start:"Hello, this is … / I'm calling to … / We need … by … / Could you … ?",check:["I said: I'm calling to …","I gave the deadline with by … at the latest.","I asked for an email confirmation."],model:"Hello, this is Sylvain from the data-flow monitoring team. I'm calling to report an incident: some alerts haven't been moved. We need them by eleven at the latest. Could you confirm by email, please?"},
+hw:"Section 7. Leave the voicemail again, a little faster. 2 minutes."},
+{id:"d10",title:"When you don't understand",focus:"B1 listening",
+why:"Your B1 listening is sometimes under 60%. That is normal at your level. On a call, the solution is not to understand every word. It is to ask fast, without stress. This is your first B1 recording, so the questions are simple and you can open the transcript.",
+whyFr:"Votre écoute B1 est parfois sous 60 %. C'est normal à votre niveau. En appel, la solution n'est pas de comprendre chaque mot : c'est de demander vite, sans stress. C'est votre premier enregistrement B1 : les questions sont simples et vous pouvez ouvrir la transcription.",
+phrases:[["I'm sorry, I didn't catch that.","Désolé, je n'ai pas saisi."],["Could you speak more slowly, please?","Pourriez-vous parler plus lentement, s'il vous plaît ?"],["I did not understand this part.","Je n'ai pas compris cette partie."],["What does that word mean?","Que veut dire ce mot ?"],["OK. Got it.","D'accord. Compris."],["I understand about sixty percent.","Je comprends environ soixante pour cent."]],
+listen:{rec:"al",focus:"lines 1 to 16",fit:"A student arrives late and does not understand. He asks again, three times. Listen to how he asks, not to the story.",
+q:[["When do the students get their tests back?",["Next Tuesday","Next Thursday","Today"],"lines 6 and 8"],["What does Student 1 say when he doesn't hear the day?",["I'm sorry, I didn't catch that.","Please speak louder.","He says nothing."],"line 7"],["What page are they on?",["34","24","44"],"line 10"]]},
+shadow:{rec:"al",part:"lines 7 to 9",lines:[["Line 7","Student 1","I'm sorry, I didn't catch that."],["Line 9","Student 1","OK. Got it."]]},
+dict:["I'm sorry, I didn't catch that.","I did not understand this part.","I understand about sixty percent."],
+pairs:[["to catch","to hear and understand","="],["to mean","a meaning","→"],["difficult","hard","="],["to explain","an explanation","→"],["Got it.","I understand.","="]],
+mist:[["to","I called back ___ the time.",["to check","for check","for to check"]],["had","___ meetings in English all week.",["We've had","We've have","We are had"]],["main","The ___ is the speed of the speaker.",["main reason","reason main","mainly reason"]],["mand","It is not ___ to understand every word.",["mandatory","mandatery","mandatary"]]],
+speak:{task:"Answer aloud, as in your cahier of 1 Dec. Which recordings are easy for you? Which are difficult? What do you say when you don't understand?",start:"The A2 recordings are … / The B1 recordings are … / The main reason is … / I say: …",check:["I said sixty, not sixteen.","I said: The main reason is …","I used one repair phrase."],model:"The A2 recordings are easy for me. The B1 recordings are difficult: I understand about sixty percent. The main reason is the speed. When I don't understand, I say: I'm sorry, I didn't catch that."},
+hw:"Section 1. Say the 6 phrases aloud before your next call or meeting. 2 minutes."},
+{id:"d11",title:"A B1 call with a provider",focus:"B1 listening",
+why:"This B1 call has the same shape as your incident calls: say who you are, say why you call, ask for something, get an email confirmation. You know these steps from Days 1, 2 and 8. So you can follow a faster recording.",
+whyFr:"Cet appel B1 a la même forme que vos appels d'incident : se présenter, dire pourquoi on appelle, demander quelque chose, obtenir une confirmation par e-mail. Vous connaissez ces étapes depuis les jours 1, 2 et 8 : vous pouvez suivre un enregistrement plus rapide.",
+phrases:[["It's Sylvain here from the monitoring team.","C'est Sylvain, de l'équipe de supervision."],["I'm calling about the alerts.","J'appelle au sujet des alertes."],["Hold on. Let me check.","Un instant. Je vérifie."],["Can you send me a quick email confirmation?","Pouvez-vous m'envoyer une confirmation rapide par e-mail ?"],["I appreciate your help.","Merci beaucoup pour votre aide."],["Talk to you soon.","À bientôt."]],
+listen:{rec:"pc",focus:"lines 1 to 6 and 14 to 18",fit:"A customer calls a provider and asks for something. In your calls, you are the customer.",
+q:[["Why is Andrea calling?",["About the invoice and the payment terms","About a late delivery","About a new price"],"line 4"],["What does Andrea ask for?",["60 days to pay, not 30","A lower price","A new invoice"],"line 6"],["What does Andrea ask Junko to send?",["An email confirmation","A new order","A phone number"],"line 14"]]},
+shadow:{rec:"pc",part:"lines 1 and 2, then lines 14 to 18",lines:[["Line 2","Andrea","I'm calling about our latest order."],["Line 17","Junko","Talk to you soon."]]},
+dict:["I'm calling about our latest order.","Hold on. Let me check.","Can you send me a quick email confirmation?"],
+pairs:[["to extend","an extension","→"],["to deliver","a delivery","→"],["latest","most recent","="],["I appreciate it.","Thank you for it.","="],["terms","conditions","="]],
+mist:[["to","I'm calling ___ ___ an incident.","to report"],["had","___ three calls and two meetings with this provider.",["We've had","We've have","We had have"]],["main","The ___ for my call is the Corvel alert.",["main reason","reason main","mainly reason"]],["mand","An email confirmation is ___ for us.",["mandatory","mandatary","mendatory"]]],
+speak:{task:"Call a provider, aloud, in 5 sentences: who you are, the incident with one passive, the deadline, your request, thank you.",start:"Hi, it's … here from … / I'm calling about … / … hasn't been … / We need … / Can you … ?",check:["I started with: It's … here from …","I used one passive: was installed or haven't been moved.","I asked for a quick email confirmation."],model:"Hi, it's Sylvain here from the monitoring team. I'm calling about the alerts. The tool was installed on Saturday, but some alerts haven't been moved yet. We need them by eleven at the latest. Can you send me a quick email confirmation? I appreciate your help."},
+hw:"Section 2. Play the recording one more time without the transcript. 3 minutes."},
+{id:"d12",title:"The full incident call",focus:"Incident call",
+why:"This is your goal: an incident call to a foreign provider, from hello to handover, with less stress. Everything today comes from Days 1 to 11 and from your cahier. Nothing is new. You only put it together.",
+whyFr:"C'est votre objectif : un appel d'incident à un prestataire étranger, du bonjour à la passation, avec moins de stress. Tout vient des jours 1 à 11 et de votre cahier. Rien de nouveau : vous assemblez.",
+phrases:[["Lumen was installed on Saturday, but only twelve alerts are visible.","Lumen a été installé samedi, mais seules douze alertes sont visibles."],["Which alerts haven't been moved?","Quelles alertes n'ont pas été transférées ?"],["When will they be ready?","Quand seront-elles prêtes ?"],["I'll escalate this to Ines.","Je vais faire remonter cela à Ines."],["I've written everything in the handover note.","J'ai tout écrit dans la note de passation."],["Let me see what I can do.","Je vais voir ce que je peux faire."]],
+listen:{rec:"pc",focus:"lines 6 to 11",fit:"Same call as Day 11. Today you follow the middle: the problem, the hesitation, the decision.",
+q:[["What are the usual payment terms?",["30 days","60 days","90 days"],"line 6"],["Why can't Junko say yes at once?",["Her company has rules and its own cash flow","She doesn't know Andrea","She is on her lunch break"],"line 7"],["What is Junko's final answer?",["Yes, as an exception this time","No","Call back tomorrow"],"line 11"]]},
+shadow:{rec:"pc",part:"lines 9 to 11",lines:[["Line 11","Junko","Let me see what I can do."]]},
+dict:["Which alerts haven't been moved?","I'll escalate this to Ines.","Let me see what I can do."],
+pairs:[["to escalate","to report to a manager","="],["a handover","to hand over","→"],["visible","can be seen","="],["the norm","the usual way","="],["an exception","a special case","="]],
+mist:[["to","We need the alert ___ ___ the report.","to send"],["had","___ ___ a lot of meetings with our partners this year.","We've had"],["main","The ___ ___ for the incident is the migration.","main reason"],["mand","The handover note is ___.","mandatory"]],
+speak:{task:"Do the full call aloud, standing up, without notes. 6 to 8 sentences: hello, incident, what was done, what hasn't been done, deadline, request, thanks. Then give the handover in 2 sentences.",start:"Hello, this is … / I'm calling to report … / … was installed … / … haven't been moved yet / We need … by … / Could you confirm … ?",check:["Opening: who I am and I'm calling to report.","Two passives: one done, one not done yet.","A deadline with by … at the latest.","A request for an email confirmation."],model:"Hello, this is Sylvain from the data-flow monitoring team. I'm calling to report an incident. The new tool was installed on Saturday, but three alerts haven't been moved yet. We need them by eleven at the latest. Can it be done before ten? Could you confirm by email when it's done? Thank you, I appreciate your help. Handover: the alerts will be ready by two. Please check them and update Ines."},
+hw:"Section 7. Do the full call again tomorrow morning before work. 3 minutes."}
+]};
+/* ========================= END OF DATA BLOCK ========================= */
+
+/* ---------- engine: no learner text below this line ---------- */
+const N=DATA.days.length,KEY=DATA.student.key,TTS=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>fmt(new Date());
+const dateLong=()=>new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+function fresh(){return {v:2,cur:0,last:'',force:false,log:[],days:{},extra:[],fast:false,mk:{to:0,had:0,main:0,mand:0},rate:'slow',voice:'en-GB'};}
+let S=fresh();
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.v===2)S=Object.assign(fresh(),o);}}catch(e){}
+if(S.cur>=N)S.cur=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function ds(id){if(!S.days[id])S.days[id]={ans:{},first:{},rate:{},chk:{}};return S.days[id];}
+let VIEW='today',OPEN=0,DONECARD=false,RESETARM=false;
+
+/* ---------- synthetic voice ---------- */
+function pickVoice(){const v=speechSynthesis.getVoices();return v.find(x=>x.lang===S.voice)||v.find(x=>x.lang&&x.lang.replace('_','-')===S.voice)||v.find(x=>x.lang&&x.lang.indexOf('en')===0)||null;}
+function say(text,rate){if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/_+/g,' blank ').replace(/…/g,' '));u.lang=S.voice;const v=pickVoice();if(v)u.voice=v;u.rate=rate||(S.rate==='slow'?0.72:1);speechSynthesis.speak(u);}catch(e){}}
+const sayBtn=(t,label,rate)=>'<button type="button" class="say" data-act="say"'+(rate?' data-rate="'+rate+'"':'')+' data-say="'+esc(t)+'" title="Synthetic voice (browser text-to-speech). Not a human recording.">'+(label||'Listen')+'<span class="syn">synthetic</span></button>';
+const fr=t=>t?'<details class="fr"><summary>Aide en français</summary><p lang="fr">'+esc(t)+'</p></details>':'';
+
+/* ---------- helpers ---------- */
+function shuf(a,seed){a=a.slice();let s=(seed*9301+49297)%233280;for(let k=a.length-1;k>0;k--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(k+1));const t=a[k];a[k]=a[j];a[j]=t;}return a;}
+const NUM=[['nineteen fourteen','1914'],['eighteenth','18th'],['nineteenth','19th'],['eleven','11'],['forty','40'],['sixty','60'],['two','2'],['six','6'],['ten','10']];
+const CON=[["i'm","i am"],["it'll","it will"],["i'll","i will"],["we've","we have"],["i've","i have"],["haven't","have not"],["hasn't","has not"],["didn't","did not"],["it's","it is"],["that's","that is"],["don't","do not"]];
+function norm(s){s=' '+String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/e-mail/g,'email').replace(/%/g,' percent').replace(/per cent/g,'percent')+' ';CON.forEach(c=>{s=s.split(c[0]).join(c[1]);});s=s.replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ');NUM.forEach(n=>{s=s.split(' '+n[0]+' ').join(' '+n[1]+' ');});return s.trim();}
+function exList(st){const out=[];(st.extra||[]).forEach(k=>{const m=DATA.mistakes[k];if(m)m.extra.forEach((e,x)=>out.push({id:'e'+k+x,key:k,q:e[0],a:e[1]}));});return out;}
+function mi(id,key,a){return Array.isArray(a)?{id:id,key:key,kind:'mc',ok:['0'],show:a[0]}:{id:id,key:key,kind:'txt',ok:[a],show:a};}
+function items(d,st,g){
+if(g==='l')return d.listen.q.map((q,k)=>({id:'l'+k,kind:'mc',ok:['0'],show:q[1][0],ref:q[2]}));
+if(g==='x')return d.dict.map((t,k)=>({id:'x'+k,kind:'txt',ok:[t],show:t}));
+if(g==='p')return d.pairs.map((p,k)=>({id:'p'+k,kind:'mc',ok:[String(k)],show:p[1]}));
+if(g==='m')return d.mist.map((m,k)=>mi('m'+k,m[0],m[2]));
+if(g==='e')return exList(st).map(e=>mi(e.id,e.key,e.a));
+return [];}
+const GROUPS=[['l','Listening'],['x','Dictation'],['p','Word pairs'],['m','My mistakes'],['e','Extra drill']];
+function tally(d,st){const out={err:0,by:{},mk:[]};GROUPS.forEach(g=>{const it=items(d,st,g[0]);let r=0,w=0;it.forEach(x=>{const f=st.first[x.id];if(f===true)r++;if(f===false){w++;out.err++;if(x.key&&out.mk.indexOf(x.key)<0)out.mk.push(x.key);}});out.by[g[0]]={right:r,wrong:w,total:it.length};});return out;}
+
+/* ---------- render pieces ---------- */
+function mcHtml(id,q,opts,seed,st,name){const o=shuf(opts.map((t,x)=>({t:t,x:x})),seed);return '<fieldset class="q"><legend>'+esc(q)+'</legend><div>'+sayBtn(q)+'</div>'+o.map(p=>'<label class="opt" for="'+name+'-'+p.x+'"><input type="radio" id="'+name+'-'+p.x+'" name="'+name+'" data-f="'+id+'" value="'+p.x+'"'+(st.ans[id]===String(p.x)?' checked':'')+'><span>'+esc(p.t)+'</span></label>').join('')+'<p class="fb" id="fb-'+id+'" aria-live="polite"></p></fieldset>';}
+function gapHtml(id,q,st,dayId){return '<div class="q"><label for="in-'+dayId+id+'">'+esc(q)+'</label><div>'+sayBtn(q)+'</div><input type="text" id="in-'+dayId+id+'" data-f="'+id+'" value="'+esc(st.ans[id]||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Write the missing word or words"><p class="fb" id="fb-'+id+'" aria-live="polite"></p></div>';}
+function recHtml(key){const r=DATA.recordings[key];let h='<div class="rec"><div class="rt"><span class="hum">HUMAN RECORDING</span><strong>'+esc(r.title)+'</strong><span class="lvl">'+esc(r.level)+'</span></div><p class="small">'+esc(r.src)+'</p><div class="row"><a class="btn pri" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">Open the recording (new tab)</a></div><p class="small">No time codes: play the whole recording. '+esc(r.unit)+'</p>';
+if(r.mp3&&r.mp3.length)h+=r.mp3.map(m=>'<p class="small">'+esc(m.label)+'</p><audio controls preload="none" src="'+esc(m.url)+'"></audio>').join('');
+return h+'</div>';}
+function rateRow(n,st){const v=st.rate[n]||'';return '<div class="rate" role="group" aria-label="Rate activity '+n+'"><span>This activity was:</span><span class="seg">'+['easy','right','hard'].map(x=>'<button type="button" data-act="rate" data-n="'+n+'" data-v="'+x+'" aria-pressed="'+(v===x)+'">'+x.charAt(0).toUpperCase()+x.slice(1)+'</button>').join('')+'</span></div>';}
+function sec(n,ins,frk,body,st,noSay){return '<section class="act" aria-labelledby="h'+n+'"><div class="acth"><span class="num" aria-hidden="true">'+n+'</span><h3 id="h'+n+'">Section '+n+' · '+esc(DATA.titles[n-1])+'</h3><span class="min">'+DATA.minutes[n-1]+' min</span></div><p class="blocks"><strong>Blocks on this page:</strong> '+DATA.titles.map((t,k)=>'<a href="#h'+(k+1)+'"'+(k+1===n?' class="on" aria-current="step"':'')+'>'+(k+1)+' '+esc(t)+'</a>').join('<span aria-hidden="true"> · </span>')+'</p><p class="use"><strong>What to do, and with what:</strong> '+esc(DATA.titles[n-1])+'. '+esc(ins)+' Say the sentence aloud before you answer.</p><p class="ins">'+esc(ins)+' '+(noSay?'':sayBtn(ins))+'</p>'+fr(frk)+body+rateRow(n,st)+'</section>';}
+const checkBtn=g=>'<div class="row"><button type="button" class="btn" data-act="check" data-g="'+g+'">Check</button><span class="sc" id="sc-'+g+'" aria-live="polite"></span></div>';
+function utilRow(){return '<div class="row noprint"><button type="button" class="btn pri" data-act="mail">Copy my answers and open an email to Stephen</button><button type="button" class="btn" data-act="dl">Download all my progress (.txt)</button><button type="button" class="btn" data-act="print">Print / PDF</button></div><p class="small">Stephen\'s email: <a id="maillink" href="mailto:'+DATA.student.email+'">'+DATA.student.email+'</a>. Nothing is sent automatically. Your answers stay on this device, in this browser.</p><p class="small" id="utilmsg" aria-live="polite"></p><div id="out" hidden><label for="outtxt">Your text. You can copy it and paste it in an email.</label><textarea id="outtxt" readonly rows="8"></textarea><div class="row"><button type="button" class="btn" data-act="copyout">Copy this text</button></div></div>'+fr(DATA.fr.fin);}
+
+const PROVIDER_CASES=[["Move the provider call", "Could we bring the call forward to Thursday at nine? We need the report by eleven at the latest.", "Write the call time and the report deadline.", "Thursday at nine; eleven at the latest.", "Read the two different times back. Ask the provider to confirm."], ["Confirm the update by email", "I will send an email after the meeting. Could you keep us posted before nine?", "Who will send the email? What time should the provider give an update?", "The speaker will send an email; before nine.", "Give one sentence confirming both actions and who owns them."], ["Take a provider voicemail", "The report must be sent by eleven at the latest. The customers will be informed tomorrow.", "Write the two deadlines or times. Then dictate the exact phrase after eleven.", "By eleven; tomorrow. The phrase is at the latest.", "Call the provider back. Repeat the deadline and ask them to confirm it."], ["Repair a missed detail", "The report will be ready at half past nine. The alerts have not been moved yet.", "Write what is ready and what is still pending.", "The report will be ready at half past nine. The alerts have not been moved yet.", "Pretend you missed the time. Ask for it again and check the answer aloud."], ["Give a short incident update", "Eight alerts have been moved, but four are still missing. We will send an update by three.", "Write the two numbers and the time.", "Eight moved, four missing, update by three.", "Report the incident and ask for an email confirmation. Use an email, not a email."], ["Hand over to the next shift", "The provider has confirmed the deadline. The customers will be informed tomorrow, after we send the report.", "Write what is already done and what will happen tomorrow.", "The deadline has been confirmed. The customers will be informed tomorrow, after we send the report.", "Give a two-sentence handover. Separate what is done from what will happen next."]];
+function providerCase(c){return '<aside class="provider-case"><p class="eyebrow">Provider call · Fictional practice · Optional</p><h3>'+esc(c[0])+'</h3><p>'+esc(c[2])+' Listen at normal speed first. Try slow speed if a detail is missing.</p><div class="row">'+(TTS?sayBtn(c[1],'Normal speed',1)+sayBtn(c[1],'Slow speed',0.72):'Audio is unavailable in this browser. Use the transcript below.')+'</div><details><summary>Check your notes and read the transcript</summary><p><strong>Answer:</strong> '+esc(c[3])+'</p><p><strong>Transcript:</strong> '+esc(c[1])+'</p></details><p><strong>Say it back:</strong> '+esc(c[4])+'</p></aside>';}
+function renderDay(i,isToday){
+OPEN=i;DONECARD=false;const d=DATA.days[i];let st=ds(d.id);
+if(st.done&&st.done!==today()){delete S.days[d.id];st=ds(d.id);}
+if(isToday&&st.extra===undefined){st.extra=S.extra.slice();st.fast=S.fast;save();}
+const ex=exList(st),I=DATA.ins,seed=i*13+5,lr=DATA.recordings[d.listen.rec];
+let h='<article class="dayh"><p class="eyebrow">'+(isToday?'TODAY · ':'EXTRA PRACTICE · ')+'Day '+(i+1)+' of '+N+' · '+esc(dateLong())+' · about 20 minutes</p><h2>'+esc(d.title)+'</h2><p><span class="tag">'+esc(d.focus)+'</span></p></article>';
+h+='<section class="why"><h3>Why this day</h3><p>'+esc(d.why)+' '+sayBtn(d.why)+'</p>'+fr(d.whyFr)+'</section>';
+if(ex.length)h+='<p class="flag">Extra drill today in Section 6: '+esc((st.extra||[]).map(k=>DATA.mistakes[k].label).join(', '))+'. Reason: errors on your last day.</p>';
+if(st.fast)h+='<p class="flag">'+esc(I.dicFast)+' Reason: your last day was easy.</p>';
+h+=sec(1,I.phr,DATA.fr.phr,'<div class="row"><button type="button" class="btn" data-act="togglefr" aria-pressed="false">Show French</button></div><ul class="phr">'+d.phrases.map(p=>'<li><span class="en">'+esc(p[0])+'</span>'+sayBtn(p[0])+'<span class="frt" lang="fr" hidden>'+esc(p[1])+'</span></li>').join('')+'</ul>',st);
+const lins=(d.listen.how||I.lis)+' Listen again to '+d.listen.focus+'.'+(lr.level==='B1'?' '+I.lisB1:'');
+h+=sec(2,lins,DATA.fr.lis,(PROVIDER_CASES[i-6]?providerCase(PROVIDER_CASES[i-6]):'')+recHtml(d.listen.rec)+'<p class="small"><strong>Why this recording:</strong> '+esc(d.listen.fit)+'</p>'+d.listen.q.map((q,k)=>mcHtml('l'+k,(k+1)+'. '+q[0],q[1],seed+k,st,d.id+'-l'+k)).join('')+checkBtn('l'),st);
+h+=sec(3,(d.shadow.how||I.sha)+' Work on '+d.shadow.part+'.',DATA.fr.sha,recHtml(d.shadow.rec)+'<ul class="lines">'+d.shadow.lines.map(l=>'<li><span class="ln">'+esc(l[0])+' · '+esc(l[1])+'</span><span>'+esc(l[2])+'</span></li>').join('')+'</ul><p class="small">These lines are for your eyes. For echo and shadowing, the voice is the human recording, never the synthetic voice. Read the full lines in the transcript on the recording page.</p>',st);
+h+=sec(4,I.dic+(st.fast?' '+I.dicFast:''),DATA.fr.dic,'<p class="small"><span class="syn">synthetic</span> The dictation voice is a synthetic voice from your browser, not a human recording.</p>'+d.dict.map((t,k)=>'<div class="q"><label for="in-'+d.id+'x'+k+'">Sentence '+(k+1)+'</label><div class="row">'+sayBtn(t,'Slow',0.68)+sayBtn(t,'Normal',1)+'</div><input type="text" id="in-'+d.id+'x'+k+'" data-f="x'+k+'" value="'+esc(st.ans['x'+k]||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Write the sentence you hear"><p class="fb" id="fb-x'+k+'" aria-live="polite"></p></div>').join('')+checkBtn('x'),st);
+const po=shuf(d.pairs.map((p,k)=>({t:p[1],x:k})),seed+40);
+h+=sec(5,I.pai,DATA.fr.pai,'<ul class="plist">'+d.pairs.map((p,k)=>'<li><label class="w" for="sel-'+d.id+k+'">'+esc(p[0])+' '+esc(p[2])+'</label><div><select id="sel-'+d.id+k+'" data-f="p'+k+'"><option value="">Choose</option>'+po.map(o=>'<option value="'+o.x+'"'+(st.ans['p'+k]===String(o.x)?' selected':'')+'>'+esc(o.t)+'</option>').join('')+'</select><p class="fb" id="fb-p'+k+'" aria-live="polite"></p></div></li>').join('')+'</ul><div class="row">'+d.pairs.map(p=>sayBtn(p[0]+'. '+p[1]+'.',p[0])).join('')+'</div>'+checkBtn('p'),st);
+const mrow=(id,key,q,a,sd)=>(Array.isArray(a)?mcHtml(id,q,a,sd,st,d.id+'-'+id):gapHtml(id,q,st,d.id))+fr(DATA.mistakes[key].fr);
+let mb=d.mist.map((m,k)=>mrow('m'+k,m[0],m[1],m[2],seed+60+k)).join('')+checkBtn('m');
+if(ex.length)mb+='<h3>Extra drill</h3><p class="small">Added because of errors on your last day.</p>'+ex.map((e,k)=>mrow(e.id,e.key,e.q,e.a,seed+80+k)).join('')+checkBtn('e');
+h+=sec(6,I.mis,DATA.fr.mis,mb,st);
+h+=sec(7,d.speak.task,DATA.fr.spe,'<p><strong>Start with:</strong> '+esc(d.speak.start)+'</p><fieldset class="q"><legend>Self-check after speaking</legend>'+d.speak.check.map((c,k)=>'<label class="opt" for="ck-'+d.id+k+'"><input type="checkbox" id="ck-'+d.id+k+'" data-f="c'+k+'"'+(st.ans['c'+k]?' checked':'')+'><span>'+esc(c)+'</span></label>').join('')+'</fieldset><div class="q"><label for="notes-'+d.id+'">Optional: write your sentences or a question for Stephen</label><textarea id="notes-'+d.id+'" data-f="n">'+esc(st.ans.n||'')+'</textarea></div><details class="model"><summary>Show a model (after you speak)</summary><p>'+esc(d.speak.model)+'</p><p>'+sayBtn(d.speak.model,'Listen to the model')+'</p></details>',st);
+h+='<section class="fin"><h3>End of Day '+(i+1)+'</h3><p class="hw"><strong>Before tomorrow:</strong> '+esc(d.hw)+'</p>'+fr(DATA.fr.rate)+'<div class="row noprint"><button type="button" class="btn pri" data-act="finish">Finish day and choose my next day</button></div><p id="finmsg" aria-live="polite">'+(st.done?esc('Finished today. '+(st.dec||'')):'')+'</p>'+utilRow()+'</section>';
+$('#main').innerHTML=h;
+Object.keys(st.chk).forEach(g=>check(g,true));
+}
+
+function check(g,quiet){
+const d=DATA.days[OPEN],st=ds(d.id);let right=0,tot=0,seen=0;
+items(d,st,g).forEach(it=>{tot++;const a=st.ans[it.id],fb=document.getElementById('fb-'+it.id);
+if(a===undefined||a===''){if(fb){fb.className='fb';fb.textContent=quiet?'':'Answer this one first.';}return;}
+seen++;const good=it.kind==='mc'?it.ok.indexOf(String(a))>=0:it.ok.map(norm).indexOf(norm(a))>=0;
+if(st.first[it.id]===undefined)st.first[it.id]=good;
+if(st.first[it.id])right++;
+if(fb){fb.className='fb '+(good?'ok':'no');fb.textContent=(good?'Correct.':'Not yet. Correct answer: '+it.show)+(it.ref?' (Transcript: '+it.ref+'.)':'');}});
+if(seen)st.chk[g]=1;const sc=document.getElementById('sc-'+g);if(sc&&seen)sc.textContent=right+' of '+tot+' correct at the first try.';save();}
+
+function dayText(i){
+const d=DATA.days[i],st=ds(d.id),t=tally(d,st),L=[];
+L.push(DATA.student.name+' · Day '+(i+1)+': '+d.title);L.push('Date: '+(st.done||today()));
+L.push('Ratings: '+DATA.titles.map((x,k)=>(k+1)+' '+x+': '+(st.rate[k+1]||'no rating')).join(' | '));
+L.push('First-try results: '+GROUPS.filter(g=>t.by[g[0]].total).map(g=>g[1]+' '+t.by[g[0]].right+'/'+t.by[g[0]].total).join(', '));
+L.push('Mistakes with errors: '+(t.mk.length?t.mk.map(k=>DATA.mistakes[k].label).join(', '):'none'));
+d.dict.forEach((x,k)=>L.push('Dictation '+(k+1)+' typed: '+(st.ans['x'+k]||'(empty)')));
+d.mist.forEach((m,k)=>{const a=st.ans['m'+k];L.push('My mistakes '+(k+1)+' ('+DATA.mistakes[m[0]].label+'): '+(a===undefined||a===''?'(empty)':(Array.isArray(m[2])?m[2][+a]:a))+(st.first['m'+k]===false?' [wrong at first try]':''));});
+L.push('Speaking self-check: '+d.speak.check.filter((c,k)=>st.ans['c'+k]).length+' of '+d.speak.check.length);
+L.push('Notes: '+(st.ans.n||'(none)'));
+if(st.dec)L.push('Next day: '+st.dec);
+return L.join('\n');}
+function allText(){
+const L=[DATA.student.name+' · daily practice · version '+DATA.version.n+' ('+DATA.version.date+')','Saved on: '+today(),'Days finished: '+doneDays().length+' of '+N+' | Streak: '+streak()+' | Mistakes fixed: '+fixedCount()+' of 4',''];
+S.log.forEach(e=>{L.push('----------');L.push(e.text||('Day '+(e.day+1)+' on '+e.date));});
+const cur=DATA.days[OPEN],st=S.days[cur.id];if(st&&!st.done&&Object.keys(st.ans).length){L.push('----------');L.push('In progress:');L.push(dayText(OPEN));}
+return L.join('\n');}
+
+function worstDay(){let w=0,m=-1;const last={};S.log.forEach(e=>{last[e.day]=e.err;});Object.keys(last).forEach(k=>{if(last[k]>m){m=last[k];w=+k;}});return w;}
+function decide(i,easy,hard,err,mk){
+if(hard>=3||err>=6)return {next:i,kind:'Repeat',fast:false,why:'Repeat Day '+(i+1)+'. Reason: '+hard+' activities were hard and you made '+err+' errors.'+(mk.length?' Extra drill added: '+mk.map(k=>DATA.mistakes[k].label).join(', ')+'.':'')};
+let next=i+1,why;
+if(next>=N){next=worstDay();why='You finished the '+N+' days. Next: Day '+(next+1)+' again, the day with the most errors, until Stephen adds new days.';}
+else why='Move up to Day '+(next+1)+': '+DATA.days[next].title+'. Reason: '+hard+' hard, '+err+' errors.';
+if(mk.length)why+=' Extra drill added: '+mk.map(k=>DATA.mistakes[k].label).join(', ')+'.';
+const fast=easy>=5&&err<=1;if(fast)why+=' Challenge: the next dictation starts at normal speed.';
+return {next:next,kind:mk.length?'Move up + drill':'Move up',fast:fast,why:why};}
+function finish(){
+const i=OPEN,d=DATA.days[i],st=ds(d.id),t=today(),msg=$('#finmsg');
+if(st.done===t){msg.textContent='This day is already finished today.';return;}
+const r=Object.keys(st.rate).map(k=>st.rate[k]);
+if(r.length<4){msg.textContent='Rate at least 4 activities first (Easy, Right or Hard). Then press Finish again.';return;}
+const easy=r.filter(x=>x==='easy').length,hard=r.filter(x=>x==='hard').length,right=r.length-easy-hard,ta=tally(d,st);
+['m','e'].forEach(g=>items(d,st,g).forEach(it=>{const f=st.first[it.id];if(f!==undefined)S.mk[it.key]=f?(S.mk[it.key]||0)+1:0;}));
+const plan=(i===S.cur);
+const dec=plan?decide(i,easy,hard,ta.err,ta.mk):{next:S.cur,kind:'Extra practice',fast:false,why:'Extra practice saved. Your plan does not change: Day '+(S.cur+1)+' is still your next day.'};
+st.done=t;st.dec=dec.why;
+S.log.push({date:t,day:i,easy:easy,right:right,hard:hard,err:ta.err,mk:ta.mk,kind:dec.kind,why:dec.why,plan:plan,text:dayText(i)});
+if(plan){S.cur=dec.next;S.extra=ta.mk;S.fast=dec.fast;S.last=t;S.force=false;}
+save();if(plan)show('today');else msg.textContent=dec.why;}
+
+function doneDays(){const s={};S.log.forEach(e=>{s[e.day]=1;});return Object.keys(s);}
+function streak(){const s={};S.log.forEach(e=>{s[e.date]=1;});const d=new Date();if(!s[fmt(d)])d.setDate(d.getDate()-1);let n=0;while(s[fmt(d)]){n++;d.setDate(d.getDate()-1);}return n;}
+function fixedCount(){return Object.keys(DATA.mistakes).filter(k=>(S.mk[k]||0)>=3).length;}
+
+/* ---------- views ---------- */
+function viewToday(){
+if(S.last===today()&&!S.force){const e=S.log.filter(x=>x.plan).slice(-1)[0],nx=DATA.days[S.cur];DONECARD=true;
+$('#main').innerHTML='<section class="card"><p class="eyebrow">TODAY · '+esc(dateLong())+'</p><h2>Day '+(e.day+1)+' is done. Well done, '+esc(DATA.student.name)+'.</h2><p>'+e.easy+' easy · '+e.right+' right · '+e.hard+' hard · '+e.err+' errors at the first try.</p></section><section class="why"><h3>Your next day</h3><p>'+esc(e.why)+'</p><p>Come back tomorrow for Day '+(S.cur+1)+': '+esc(nx.title)+'.</p><div class="row noprint"><button type="button" class="btn" data-act="startnext">Start Day '+(S.cur+1)+' now</button></div></section><section class="fin"><h3>Send or save your work</h3>'+utilRow()+'</section>';return;}
+renderDay(S.cur,true);}
+function viewDays(){const dd=doneDays();
+$('#main').innerHTML='<section class="card"><h2>Your 12 days</h2><p>One day is about 20 minutes. The page chooses your day. You can also open any day for extra practice.</p></section><ol class="board">'+DATA.days.map((d,i)=>{const done=dd.indexOf(String(i))>=0,now=i===S.cur;return '<li><span class="dn">D'+pad(i+1)+'</span><span class="bt"><strong>'+esc(d.title)+'</strong><span class="small">'+esc(d.focus)+' · '+esc(DATA.recordings[d.listen.rec].title)+' ('+esc(DATA.recordings[d.listen.rec].level)+')</span><span>'+(now?'<span class="pill now">your next day</span> ':'')+(done?'<span class="pill done">done</span>':(now?'':'<span class="pill">in the queue</span>'))+'</span></span><button type="button" class="btn" data-act="open" data-i="'+i+'" aria-label="Open Day '+(i+1)+': '+esc(d.title)+'">Open</button></li>';}).join('')+'</ol>';}
+function viewProgress(){
+const rows=S.log.slice().reverse().map(e=>'<tr><td class="n">'+esc(e.date)+'</td><td>Day '+(e.day+1)+'</td><td class="n">'+e.easy+' / '+e.right+' / '+e.hard+'</td><td class="n">'+e.err+'</td><td>'+esc(e.kind)+'</td></tr>').join('');
+$('#main').innerHTML='<section class="card"><h2>Your progress</h2><div class="stats"><div class="stat"><b>'+doneDays().length+' / '+N+'</b><span>days done</span></div><div class="stat"><b>'+streak()+'</b><span>days in a row</span></div><div class="stat"><b>'+fixedCount()+' / 4</b><span>mistakes fixed</span></div></div></section><section class="card"><h3>My mistakes</h3><p class="small">A mistake is fixed after 3 correct first answers in a row.</p><ul class="mk">'+Object.keys(DATA.mistakes).map(k=>{const n=Math.min(S.mk[k]||0,3);return '<li><span>'+esc(DATA.mistakes[k].label)+'</span><span><span class="dots" aria-hidden="true">'+'●'.repeat(n)+'○'.repeat(3-n)+'</span> '+(n>=3?'<span class="pill done">fixed</span>':'<span class="small">'+n+' of 3</span>')+'</span></li>';}).join('')+'</ul></section><section class="card"><h3>History</h3>'+(rows?'<div class="tw"><table><thead><tr><th scope="col">Date</th><th scope="col">Day</th><th scope="col">Easy / Right / Hard</th><th scope="col">Errors</th><th scope="col">Decision</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>No day finished yet. Start with Today.</p>')+'</section><section class="fin"><h3>Save or send</h3>'+utilRow()+'<div class="row noprint"><button type="button" class="btn danger" data-act="reset">Reset all my progress</button></div></section>';}
+function viewAdapts(){const A=DATA.adapt;
+$('#main').innerHTML='<section class="card"><h2>How this adapts</h2><p>After each activity you press Easy, Right or Hard. The page also counts your errors. Then it chooses your next day with 3 rules.</p><ol class="rule">'+A.rule.map(r=>'<li>'+esc(r)+' '+sayBtn(r)+'</li>').join('')+'</ol>'+fr(A.ruleFr)+'<ul class="cl">'+A.notes.map(n=>'<li class="small">'+esc(n)+'</li>').join('')+'</ul></section><section class="card"><h3>The method</h3><p>Fluency Blocks: essential phrases, listening, shadowing, personalised learning, adaptation. Every day follows this order.</p></section>';}
+function viewVersion(){const V=DATA.version;
+$('#main').innerHTML='<section class="card"><h2>Version and changes</h2><p><strong>Version '+esc(V.n)+'</strong> · '+esc(V.date)+' · a living document. '+esc(DATA.student.teacher)+' adds days and updates your profile over time.</p>'+V.changes.map(c=>'<h3>'+esc(c.d)+'</h3><ul class="cl">'+c.t.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>').join('')+'</section><section class="card"><h3>Recordings on this page</h3><ul class="cl">'+Object.keys(DATA.recordings).map(k=>{const r=DATA.recordings[k];return '<li><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a> <span class="lvl">'+esc(r.level)+'</span> <span class="small">'+esc(r.src)+'</span></li>';}).join('')+'</ul></section>';}
+const VIEWS={today:['Today',viewToday],days:['12 days',viewDays],progress:['Progress',viewProgress],adapts:['How this adapts',viewAdapts],version:['Version and changes',viewVersion]};
+function show(v,keep){if(!VIEWS[v])v='today';VIEW=v;RESETARM=false;
+$('#nav').innerHTML=Object.keys(VIEWS).map(k=>'<button type="button" data-act="nav" data-v="'+k+'"'+(k===v?' aria-current="page"':'')+'>'+VIEWS[k][0]+'</button>').join('');
+VIEWS[v][1]();try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);}catch(e){}
+if(!keep){try{window.scrollTo(0,0);}catch(e){}}}
+function tools(){
+$('#tools').innerHTML=(TTS?'<span class="row"><span class="lab" id="lsp">Voice speed</span><span class="seg" role="group" aria-labelledby="lsp">'+[['slow','Slow'],['normal','Normal']].map(x=>'<button type="button" data-act="speed" data-v="'+x[0]+'" aria-pressed="'+(S.rate===x[0])+'">'+x[1]+'</button>').join('')+'</span></span><span class="row"><span class="lab" id="lac">Accent</span><span class="seg" role="group" aria-labelledby="lac">'+[['en-GB','UK'],['en-US','US']].map(x=>'<button type="button" data-act="accent" data-v="'+x[0]+'" aria-pressed="'+(S.voice===x[0])+'">'+x[1]+'</button>').join('')+'</span></span><button type="button" class="say" data-act="stop">Stop the voice</button>':'<strong>Audio is not available in this browser. Try Chrome, Edge or Safari.</strong>')+'<p class="legend">Every Listen button with the word <span class="syn">synthetic</span> is a computer voice from your browser. Human voices are only in the recordings marked <span class="hum">HUMAN RECORDING</span>.</p>';}
+function head(){const P=DATA.profile;
+$('#goal').innerHTML='<div class="goal"><h2>Your goal</h2><p>'+esc(P.goal)+' '+sayBtn(P.goal)+'</p><ul class="facts"><li>'+esc(P.level)+'</li>'+P.facts.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>'+fr(P.goalFr)+'</div>';
+$('#foot').innerHTML='<p>Fluency Blocks · '+esc(DATA.student.teacher)+' · Personal practice page for '+esc(DATA.student.name)+' · Version '+esc(DATA.version.n)+', '+esc(DATA.version.date)+'.</p><p>Listening pages: British Council LearnEnglish, opened in a new tab. The Listen buttons use a synthetic browser voice. The examples from the cahier (Velmar, Lumen, Brightway, Corvel Foods, Ines, Tom, Mrs Holt) are fictional.</p>';}
+
+/* ---------- export ---------- */
+function copyText(t,done){const fb=()=>{const o=$('#out'),a=$('#outtxt');if(o&&a){o.hidden=false;a.value=t;a.focus();a.select();try{document.execCommand('copy');}catch(e){}}done();};
+try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fb);}else fb();}catch(e){fb();}}
+function showOut(t){const o=$('#out'),a=$('#outtxt');if(o&&a){o.hidden=false;a.value=t;}}
+function mail(){const last=S.log.filter(x=>x.plan).slice(-1)[0];const t=(DONECARD&&last)?last.text:(VIEW==='progress'?allText():dayText(OPEN));
+showOut(t);const sub=DATA.student.name+' · daily practice · '+t.split('\n')[0].replace(DATA.student.name+' · ','');
+const href='mailto:'+DATA.student.email+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(t.slice(0,1500));
+copyText(t,()=>{const m=$('#utilmsg');if(m)m.textContent='Your answers are copied. Your email app should open now. If it does not open, write to '+DATA.student.email+' and paste the text. Nothing is sent automatically.';});
+try{const a=$('#maillink');if(a){const old=a.getAttribute('href');a.setAttribute('href',href);a.click();a.setAttribute('href',old);}}catch(e){}}
+function download(){const t=allText();showOut(t);const m=$('#utilmsg');
+try{const b=new Blob([t],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='sylvain-progress-'+today()+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}catch(e){}
+if(m)m.textContent='Your file sylvain-progress-'+today()+'.txt is downloading. If nothing downloads, copy the text below.';}
+function printPage(){document.querySelectorAll('details').forEach(d=>{d.open=true;});try{window.print();}catch(e){}const m=$('#utilmsg');if(m)m.textContent='If the print window does not open, use the Print command of your browser.';}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+if(a==='say'){say(b.dataset.say,b.dataset.rate?+b.dataset.rate:0);}
+else if(a==='stop'){try{speechSynthesis.cancel();}catch(x){}}
+else if(a==='speed'){S.rate=b.dataset.v;save();tools();}
+else if(a==='accent'){S.voice=b.dataset.v;save();tools();}
+else if(a==='nav'){show(b.dataset.v);$('#main').focus();}
+else if(a==='open'){VIEW='days';renderDay(+b.dataset.i,+b.dataset.i===S.cur);try{window.scrollTo(0,0);}catch(x){}$('#main').focus();}
+else if(a==='togglefr'){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=on?'Hide French':'Show French';b.closest('section').querySelectorAll('.frt').forEach(x=>{x.hidden=!on;});}
+else if(a==='rate'){const st=ds(DATA.days[OPEN].id);st.rate[b.dataset.n]=b.dataset.v;save();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));}
+else if(a==='check'){check(b.dataset.g,false);}
+else if(a==='finish'){finish();}
+else if(a==='startnext'){const id=DATA.days[S.cur].id;if(S.days[id]&&S.days[id].done)delete S.days[id];S.force=true;save();show('today');}
+else if(a==='mail'){mail();}
+else if(a==='dl'){download();}
+else if(a==='print'){printPage();}
+else if(a==='copyout'){const t=$('#outtxt');copyText(t.value,()=>{const m=$('#utilmsg');if(m)m.textContent='Copied.';});}
+else if(a==='reset'){if(!RESETARM){RESETARM=true;b.textContent='Press again to delete all my progress on this device';}else{S=fresh();save();tools();show('today');}}
+});
+function store(e){const el=e.target;if(!el.dataset||!el.dataset.f)return;const st=ds(DATA.days[OPEN].id);st.ans[el.dataset.f]=el.type==='checkbox'?el.checked:el.value;save();}
+document.addEventListener('input',store);document.addEventListener('change',store);
+window.addEventListener('beforeprint',()=>{document.querySelectorAll('details').forEach(d=>{d.open=true;});});
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS[v]&&v!==VIEW)show(v);});
+if(TTS){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{};}catch(e){}}
+head();tools();show(VIEWS[location.hash.slice(1)]?location.hash.slice(1):'today',true);
+</script>
+</body>
+</html>
